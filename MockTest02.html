@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge A2 Flyers 模擬互動練習：Flyers Museum</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            flyersBlue: '#0284c7',
+            flyersGreen: '#65a30d',
+            flyersSoftGreen: '#d9f99d',
+            flyersYellow: '#facc15',
+            flyersCream: '#fefce8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 35%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    .hotspot-pulse {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .highlight-target {
+      animation: bounceHighlight 0.8s ease-in-out infinite alternate;
+      z-index: 30;
+    }
+    @keyframes bounceHighlight {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -62%) scale(1.25); }
+    }
+    .scene-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+    }
+    .scene-stage.crop-top-scene {
+      width: 100%;
+      aspect-ratio: 1 / 0.896;
+      overflow: hidden;
+    }
+    .scene-stage.crop-top-scene img.worksheet-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .scene-stage.full-worksheet img.worksheet-img {
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur border-b-4 border-sky-500 shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center font-extrabold text-base sm:text-xl shadow-md shrink-0">
+          A2
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h1 class="text-sm sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
+              Flyers Museum 博物館校外教學
+            </h1>
+            <span class="hidden md:inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              Cambridge A2 Flyers 模擬互動練習
+            </span>
+          </div>
+          <p class="hidden sm:block text-xs text-slate-500 mt-0.5">
+            適合 10–11 歲國小中高年級｜支援英式 / 美式發音切換、聽力連連看、看圖讀寫與口說練習（非官方正式考題）
+          </p>
+        </div>
+      </div>
+
+      <!-- Compact Single-Row Action Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="發音口音切換">
+          <button id="accentBtn-en-GB" type="button" onclick="setAccent('en-GB')" class="px-2 py-1 rounded-lg text-xs font-extrabold transition bg-sky-600 text-white shadow-sm" title="英式發音 (UK)">
+            UK
+          </button>
+          <button id="accentBtn-en-US" type="button" onclick="setAccent('en-US')" class="px-2 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900" title="美式發音 (US)">
+            US
+          </button>
+        </div>
+
+        <button id="voiceTestBtn" type="button" onclick="testCurrentVoice()" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1 transition" title="測試發音">
+          <span>🔊</span>
+          <span class="hidden sm:inline">測試發音</span>
+        </button>
+
+        <button type="button" onclick="openScoreModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1 transition whitespace-nowrap">
+          <span>🏆</span>
+          <span>成績總覽</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 max-w-md text-center">
+      <span id="toastIcon">💡</span>
+      <span id="toastText">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Interactive Scene Viewer -->
+      <section class="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
+        <div class="bg-white rounded-3xl shadow-md border-2 border-sky-200 overflow-hidden">
+          <!-- Scene Card Top Controls -->
+          <div class="px-4 py-3 bg-gradient-to-r from-sky-50 to-emerald-50 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🖼️</span>
+              <span class="font-bold text-sm text-slate-800">情境主圖 (Interactive Scene)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="toggleCropBtn" onclick="toggleCropMode()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">
+                ✂️ 顯示完整原圖
+              </button>
+              <button id="toggleHotspotsBtn" onclick="toggleHotspots()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">
+                📍 隱藏標記點
+              </button>
+              <button onclick="toggleZoomModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                🔍 放大檢視
+              </button>
+            </div>
+          </div>
+
+          <!-- Scene Canvas Wrapper -->
+          <div id="sceneContainer" class="w-full bg-slate-100/80 flex justify-center items-center select-none overflow-hidden min-h-[240px]">
+            <div id="sceneStage" class="scene-stage crop-top-scene">
+              <img
+                id="customSceneImg"
+                src="https://github.com/chtungGH/MockFlyer/raw/main/FlyerLab.jpg"
+                alt="Flyers Museum Field Trip"
+                class="worksheet-img"
+                onload="onWorksheetImageLoaded()"
+                onerror="onWorksheetImageError()"
+              />
+              <div id="imageLoadFallbackNotice" class="hidden py-14 px-6 text-center text-sm text-slate-500 leading-relaxed">
+                無法載入圖片：<br>
+                <span class="text-xs break-all text-slate-400">https://github.com/chtungGH/MockFlyer/raw/main/FlyerLab.jpg</span>
+              </div>
+
+              <!-- Interactive Hotspot Pins Layer -->
+              <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none"></div>
+            </div>
+          </div>
+
+          <!-- Scene Footer / Quick Legend -->
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400/75 border border-amber-600/80"></span>
+              <span>點擊圖上的 <strong>半透明黃色標記</strong> 可查看物件或進行聽力配對！</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Progress Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold tracking-wider text-slate-500">目前學習進度</p>
+            <p class="text-sm font-bold text-sky-700">🎧 聽力配對：<span id="miniListenScore">0</span>/5</p>
+            <p class="text-sm font-bold text-emerald-700">✍️ 讀寫判斷：<span id="miniReadScore">0</span>/7</p>
+          </div>
+          <button onclick="resetAllActivities()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+            🔄 全部重設
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: 4 Interactive Exam & Learning Tabs -->
+      <section class="lg:col-span-7 space-y-4">
+
+        <!-- Tab Navigation Bar -->
+        <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-3xl shadow-sm border border-slate-200">
+          <button onclick="switchTab('vocab')" id="tab-btn-vocab" class="tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition bg-sky-600 text-white shadow">
+            <span class="text-base">🔤</span>
+            <span>1. 核心單字卡</span>
+          </button>
+          <button onclick="switchTab('listening')" id="tab-btn-listening" class="tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-100">
+            <span class="text-base">🎧</span>
+            <span>2. 聽力連連看</span>
+          </button>
+          <button onclick="switchTab('reading')" id="tab-btn-reading" class="tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-100">
+            <span class="text-base">✍️</span>
+            <span>3. 讀寫 Yes/No</span>
+          </button>
+          <button onclick="switchTab('speaking')" id="tab-btn-speaking" class="tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-100">
+            <span class="text-base">💬</span>
+            <span>4. 口說練習室</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: VOCABULARY & PRONUNCIATION -->
+        <div id="tab-panel-vocab" class="tab-panel space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">本單元核心單字（<span id="vocabAccentLabel">UK 發音</span>）</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊喇叭聆聽標準發音與例句，點擊「在圖中找位置」可讓圖片標記跳動提示！</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">共 8 個必考詞彙</span>
+            </div>
+
+            <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LISTENING PART 1 -->
+        <div id="tab-panel-listening" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-xs font-extrabold">Listening Part 1</span>
+                  <h2 class="text-lg font-extrabold text-slate-900">聽力人物連連看</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  聆聽考官與小朋友的對話，先點選下方<strong>人名標籤</strong>，再點擊<strong>左側圖片中對應的人物標記點（或下方人物特徵卡）</strong>完成配對！
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-purple-50 to-sky-50 rounded-2xl p-4 border border-purple-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="playDialogueBtn" onclick="toggleListeningDialogue()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow flex items-center gap-2 transition">
+                    <span id="playDialogueIcon">▶️</span>
+                    <span id="playDialogueText">播放完整聽力對話</span>
+                  </button>
+                  <button onclick="stopSpeech()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm transition">
+                    ⏹️ 停止
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="text-xs font-bold text-slate-600">口音：</label>
+                  <select id="listeningAccentSelect" onchange="setAccent(this.value)" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700">
+                    <option value="en-GB" selected>UK</option>
+                    <option value="en-US">US</option>
+                  </select>
+
+                  <label class="text-xs font-bold text-slate-600">語速：</label>
+                  <select id="speechRateSelect" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700">
+                    <option value="0.8">慢速 (0.8x)</option>
+                    <option value="0.95" selected>標準 (0.95x)</option>
+                    <option value="1.1">稍快 (1.1x)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-xs font-bold text-slate-500 mr-1">分段重聽：</span>
+                <button onclick="playSingleClue(0)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🔊 第 1 題</button>
+                <button onclick="playSingleClue(1)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🔊 第 2 題</button>
+                <button onclick="playSingleClue(2)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🔊 第 3 題</button>
+                <button onclick="playSingleClue(3)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🔊 第 4 題</button>
+                <button onclick="playSingleClue(4)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🔊 第 5 題</button>
+              </div>
+
+              <div>
+                <button onclick="toggleTranscript()" class="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1">
+                  <span id="transcriptToggleIcon">👁️</span>
+                  <span id="transcriptToggleText">顯示聽力逐字稿 (Transcript) — 建議先盲聽再打開</span>
+                </button>
+                <div id="transcriptBox" class="hidden mt-2.5 p-3.5 rounded-xl bg-white/90 border border-purple-100 text-xs sm:text-sm space-y-2 text-slate-700 leading-relaxed"></div>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">步驟 1：點選一個名字標籤（含 1 個干擾選項）</p>
+              <div id="nameBadgesContainer" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">步驟 2：點擊左側圖片上的標記點，或點選下方對應人物卡片</p>
+              <div id="characterTargetsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+              <button onclick="checkListeningAnswers()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow transition">
+                ✅ 檢查聽力配對結果
+              </button>
+              <button onclick="resetListening()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                清除配對
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: READING & WRITING PART 2 (YES / NO) -->
+        <div id="tab-panel-reading" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">Reading & Writing Part 2</span>
+                  <h2 class="text-lg font-extrabold text-slate-900">看圖句子判斷 (Yes / No)</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  仔細觀察左側圖片細節，閱讀下列 7 個英文句子。符合圖片內容請選 <strong>Yes</strong>，不符合請選 <strong>No</strong>。
+                </p>
+              </div>
+            </div>
+
+            <div id="readingQuestionsContainer" class="space-y-3.5"></div>
+
+            <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+              <button onclick="checkReadingAnswers()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                ✅ 送出讀寫答案並看解析
+              </button>
+              <button onclick="resetReading()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                重新作答
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SPEAKING - LET'S TALK! -->
+        <div id="tab-panel-speaking" class="tab-panel hidden space-y-4">
+          <div class="bg-gradient-to-br from-lime-100 via-emerald-50 to-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-lime-300 space-y-5">
+            <div class="pb-3 border-b border-lime-200 space-y-1.5">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-lg bg-lime-600 text-white text-xs font-extrabold inline-block">Speaking Part 4</span>
+              </div>
+              <h2 class="text-xl font-black text-slate-900">Let's talk! 口說練習室</h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                點擊喇叭聽考官提問，試著用完整英文句子回答，也可以打開參考句型或錄音聽聽自己的發音！
+              </p>
+            </div>
+
+            <div id="speakingQuestionsContainer" class="space-y-4"></div>
+
+            <!-- Voice Recorder Box -->
+            <div class="bg-white rounded-2xl p-4 border border-lime-300 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5">
+                  <span>🎙️</span>
+                  <span>口說自我錄音練習器</span>
+                </h3>
+                <span id="recordStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">準備就緒</span>
+              </div>
+
+              <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button id="startRecordBtn" onclick="startRecording()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1 transition shrink-0">
+                  <span>●</span>
+                  <span>開始錄音</span>
+                </button>
+                <button id="stopRecordBtn" onclick="stopRecording()" disabled class="px-3 py-2 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1 transition cursor-not-allowed shrink-0">
+                  <span>■</span>
+                  <span>停止錄音</span>
+                </button>
+                <button id="playBoostedRecordBtn" onclick="playBoostedRecording()" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 transition shrink-0">
+                  <span>🔊</span>
+                  <span>錄音完成（放大播放）</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Zoom Image Modal -->
+  <div id="zoomModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="toggleZoomModal()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-5 py-3 bg-slate-100 flex items-center justify-between border-b">
+        <span class="font-extrabold text-slate-800">🔍 Flyers Museum 細節放大檢視</span>
+        <button onclick="toggleZoomModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-white text-xs font-bold">✕ 關閉</button>
+      </div>
+      <div id="zoomContent" class="p-2 bg-slate-900 max-h-[82vh] overflow-auto flex justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Score Summary Modal -->
+  <div id="scoreModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="closeScoreModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-sky-400 space-y-5" onclick="event.stopPropagation()">
+      <div class="text-center space-y-2">
+        <div id="trophyStars" class="text-4xl">⭐⭐⭐</div>
+        <h2 class="text-2xl font-black text-slate-900">Flyers 模擬練習成績單</h2>
+        <p class="text-sm text-slate-500">Flyers Museum Field Trip</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-center">
+          <p class="text-xs font-bold text-purple-700">Listening Part 1 聽力配對</p>
+          <p class="text-2xl font-black text-purple-900 mt-1"><span id="modalListenScore">0</span> / 5</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+          <p class="text-xs font-bold text-emerald-700">Reading & Writing 讀寫判斷</p>
+          <p class="text-2xl font-black text-emerald-900 mt-1"><span id="modalReadScore">0</span> / 7</p>
+        </div>
+      </div>
+
+      <div id="scoreFeedbackMessage" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 font-medium leading-relaxed">
+        繼續加油！完成聽力配對與讀寫判斷題後，這裡會顯示專屬學習建議喔！
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="resetAllActivities(); closeScoreModal();" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          🔄 重新測驗
+        </button>
+        <button onclick="closeScoreModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow">
+          繼續練習
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENE_IMAGE_URL = 'https://github.com/chtungGH/MockFlyer/raw/main/FlyerLab.jpg';
+
+    const HOTSPOTS = [
+      {
+        id: 'hs-teacher',
+        label: 'A',
+        coords: {
+          cropped: { x: 28, y: 31 },
+          full: { x: 28, y: 20.8 }
+        },
+        title: 'Teacher at the Map',
+        zh: '在導覽地圖旁指路的女老師',
+        vocabKey: 'museum'
+      },
+      {
+        id: 'hs-binoculars-girl',
+        label: 'B',
+        coords: {
+          cropped: { x: 56, y: 61 },
+          full: { x: 56, y: 41.0 }
+        },
+        title: 'Girl with Binoculars',
+        zh: '穿紫色外套、拿雙筒望遠鏡的女孩',
+        vocabKey: 'binoculars'
+      },
+      {
+        id: 'hs-butterfly-girl',
+        label: 'C',
+        coords: {
+          cropped: { x: 75, y: 74 },
+          full: { x: 75, y: 49.7 }
+        },
+        title: 'Girl with Gloves & Butterfly',
+        zh: '戴紫色手套看花叢蝴蝶的女孩',
+        vocabKey: 'butterfly'
+      },
+      {
+        id: 'hs-dinosaur',
+        label: 'D',
+        coords: {
+          cropped: { x: 68, y: 26 },
+          full: { x: 68, y: 17.5 }
+        },
+        title: 'Dinosaur Skeleton',
+        zh: '博物館大廳裡的恐龍化石骨架',
+        vocabKey: 'skeleton'
+      },
+      {
+        id: 'hs-torch-boy',
+        label: 'E',
+        coords: {
+          cropped: { x: 13, y: 78 },
+          full: { x: 13, y: 52.4 }
+        },
+        title: 'Boy with Rucksack & Torch',
+        zh: '背卡其色背包、拿手電筒的男孩',
+        vocabKey: 'torch'
+      },
+      {
+        id: 'hs-ticket-boy',
+        label: 'F',
+        coords: {
+          cropped: { x: 47, y: 81 },
+          full: { x: 47, y: 54.4 }
+        },
+        title: 'Boy with Ticket & Spotted Bag',
+        zh: '拿門票、背圓點背包的男孩',
+        vocabKey: 'ticket'
+      }
+    ];
+
+    const VOCAB_ITEMS = [
+      {
+        word: 'binoculars',
+        pos: 'noun (plural)',
+        zh: '雙筒望遠鏡',
+        example: 'The girl in the purple jacket is looking through her binoculars.',
+        hotspotId: 'hs-binoculars-girl',
+        icon: '🔭',
+        core: true
+      },
+      {
+        word: 'rucksack',
+        pos: 'noun',
+        zh: '登山背包 / 大背包（英式用語）',
+        example: 'Harry is carrying a big brown rucksack on his back.',
+        hotspotId: 'hs-torch-boy',
+        icon: '🎒',
+        core: true
+      },
+      {
+        word: 'torch',
+        pos: 'noun',
+        zh: '手電筒（美式為 flashlight）',
+        example: 'He is holding a yellow torch in his right hand.',
+        hotspotId: 'hs-torch-boy',
+        icon: '🔦',
+        core: true
+      },
+      {
+        word: 'butterfly',
+        pos: 'noun',
+        zh: '蝴蝶',
+        example: 'There is an orange butterfly on one of the flowers.',
+        hotspotId: 'hs-butterfly-girl',
+        icon: '🦋',
+        core: true
+      },
+      {
+        word: 'ticket',
+        pos: 'noun',
+        zh: '門票；車票',
+        example: 'David is showing his museum ticket to his friends.',
+        hotspotId: 'hs-ticket-boy',
+        icon: '🎫',
+        core: true
+      },
+      {
+        word: 'spotted',
+        pos: 'adjective',
+        zh: '有圓點的；斑點的',
+        example: 'The boy holding the ticket has a colourful spotted rucksack.',
+        hotspotId: 'hs-ticket-boy',
+        icon: '🔴',
+        core: false
+      },
+      {
+        word: 'gloves',
+        pos: 'noun (plural)',
+        zh: '手套',
+        example: 'The girl near the flowers is wearing purple gloves.',
+        hotspotId: 'hs-butterfly-girl',
+        icon: '🧤',
+        core: false
+      },
+      {
+        word: 'skeleton',
+        pos: 'noun',
+        zh: '骨骼；化石骨架',
+        example: 'You can see a huge dinosaur skeleton inside the museum.',
+        hotspotId: 'hs-dinosaur',
+        icon: '🦖',
+        core: false
+      }
+    ];
+
+    const LISTENING_NAMES = ['Sarah', 'Harry', 'David', 'Mrs Green', 'Emma', 'William'];
+
+    const LISTENING_CLUES = [
+      {
+        id: 'clue-1',
+        name: 'Sarah',
+        targetHotspotId: 'hs-binoculars-girl',
+        shortDesc: '穿紫色外套、綁麻花辮、拿雙筒望遠鏡的女孩',
+        adultLine: "Who's that girl in the middle of the picture? She's wearing a purple jacket.",
+        childLine: "Oh, that's Sarah! She's looking through her new binoculars."
+      },
+      {
+        id: 'clue-2',
+        name: 'Harry',
+        targetHotspotId: 'hs-torch-boy',
+        shortDesc: '穿紅色上衣、背棕色大背包、拿手電筒的男孩',
+        adultLine: "Look at the boy on the left with a big brown rucksack.",
+        childLine: "That's my cousin Harry. He's holding a yellow torch because he thinks it might be dark inside!"
+      },
+      {
+        id: 'clue-3',
+        name: 'David',
+        targetHotspotId: 'hs-ticket-boy',
+        shortDesc: '背彩色圓點背包、手中拿著門票的男孩',
+        adultLine: "Which boy is David? Is he the one with the spotted rucksack?",
+        childLine: "Yes! He's holding his ticket and talking to his friends."
+      },
+      {
+        id: 'clue-4',
+        name: 'Emma',
+        targetHotspotId: 'hs-butterfly-girl',
+        shortDesc: '戴紫色手套、正在看花叢橘色蝴蝶的女孩',
+        adultLine: "And who's the girl near the flowers on the right? She's wearing purple gloves.",
+        childLine: "Her name is Emma. She's looking at a pretty orange butterfly."
+      },
+      {
+        id: 'clue-5',
+        name: 'Mrs Green',
+        targetHotspotId: 'hs-teacher',
+        shortDesc: '戴眼鏡、在導覽地圖旁指路的女老師',
+        adultLine: "Is that your teacher standing next to the map?",
+        childLine: "Yes, that's Mrs Green. She's showing three children where to go."
+      }
+    ];
+
+    const READING_QUESTIONS = [
+      {
+        id: 'rw-1',
+        statement: 'The boy who is holding a ticket is wearing a spotted rucksack.',
+        answer: 'Yes',
+        explanationEn: 'Look at the boy in the front middle: he is holding a white ticket and carrying a colourful spotted rucksack.',
+        explanationZh: '正確！前方中間的男孩手裡拿著白色門票，背上背著彩色的圓點（spotted）背包。',
+        hotspotId: 'hs-ticket-boy'
+      },
+      {
+        id: 'rw-2',
+        statement: 'There is a big dinosaur skeleton inside the museum entrance.',
+        answer: 'Yes',
+        explanationEn: 'Through the big glass windows of the Flyers Museum, we can clearly see a large dinosaur skeleton.',
+        explanationZh: '正確！透過 Flyers Museum 入口的大玻璃窗，可以清楚看到一具巨大的恐龍化石骨架。',
+        hotspotId: 'hs-dinosaur'
+      },
+      {
+        id: 'rw-3',
+        statement: 'The girl with the purple gloves is catching a butterfly with a net.',
+        answer: 'No',
+        explanationEn: 'She is wearing purple gloves and looking at the butterfly on a flower, but she does not have a net.',
+        explanationZh: '錯誤！她雖然戴著紫色手套看著花上的蝴蝶，但手上並沒有拿捕蟲網（net）。',
+        hotspotId: 'hs-butterfly-girl'
+      },
+      {
+        id: 'rw-4',
+        statement: 'A teacher is showing a map to three children on the left.',
+        answer: 'Yes',
+        explanationEn: 'On the left side of the picture, the teacher with glasses is pointing at a large map for three students.',
+        explanationZh: '正確！畫面左側戴眼鏡的女老師正指著大型園區地圖，向三位學生講解。',
+        hotspotId: 'hs-teacher'
+      },
+      {
+        id: 'rw-5',
+        statement: 'Everyone in the picture is wearing a school uniform.',
+        answer: 'No',
+        explanationEn: 'The children are wearing different casual clothes like jackets, hoodies, and jeans, not a school uniform.',
+        explanationZh: '錯誤！畫面中的孩子們穿著各自不同的便服（外套、帽T、牛仔褲），並沒有穿統一的學校制服。',
+        hotspotId: null
+      },
+      {
+        id: 'rw-6',
+        statement: 'The boy with the brown rucksack has turned his torch on.',
+        answer: 'Yes',
+        explanationEn: 'We can see yellow light shining out from the yellow torch in his hand.',
+        explanationZh: '正確！他右手拿著黃色手電筒，而且前方有黃色的光束，表示手電筒是打開的。',
+        hotspotId: 'hs-torch-boy'
+      },
+      {
+        id: 'rw-7',
+        statement: 'The girl who is using binoculars has got straight blonde hair.',
+        answer: 'No',
+        explanationEn: 'She has got dark hair in braids, not straight blonde hair. The girl in the blue jacket has blonde hair.',
+        explanationZh: '錯誤！使用雙筒望遠鏡的女孩綁著深色麻花辮，並不是金色直髮（金髮的是穿藍色外套的女孩）。',
+        hotspotId: 'hs-binoculars-girl'
+      }
+    ];
+
+    const SPEAKING_QUESTIONS = [
+      {
+        id: 'sp-1',
+        question: 'Have you ever visited a science museum? What did you see?',
+        zh: '你曾經參觀過科學博物館嗎？你看到了什麼？',
+        sampleAnswer: 'Yes, I have! I visited a science museum with my family last year. I saw huge dinosaur skeletons, space rockets, and many interesting robots.',
+        usefulPhrases: ['Yes, I have / No, I haven\'t.', 'I went there with my school / family.', 'The coolest thing I saw was...']
+      },
+      {
+        id: 'sp-2',
+        question: 'Which child in the picture looks the most excited? Why?',
+        zh: '圖片中哪一個孩子看起來最興奮？為什麼？',
+        sampleAnswer: 'I think the boy holding the ticket looks the most excited because he has a big smile and he is showing his ticket to his friends.',
+        usefulPhrases: ['I think the boy/girl who is... looks the most excited.', '...because he/she is smiling happily.', '...because he/she can\'t wait to go inside!']
+      },
+      {
+        id: 'sp-3',
+        question: 'What things should you take on a school trip?',
+        zh: '去校外教學時，你應該帶哪些東西？',
+        sampleAnswer: 'On a school trip, you should take a rucksack, a water bottle, some snacks, and a camera or a notebook to write down new things.',
+        usefulPhrases: ['You should take a rucksack and...', 'It is important to bring water and snacks.', 'Maybe a torch or binoculars if we explore outside!']
+      },
+      {
+        id: 'sp-4',
+        question: 'Do you think learning outside the classroom is important?',
+        zh: '你認為在教室以外的地方學習重要嗎？',
+        sampleAnswer: 'Yes, I do. Learning outside the classroom is fun and exciting because we can see real things and learn together with our friends.',
+        usefulPhrases: ['Yes, I definitely think so!', 'In my opinion, it helps us remember things better.', 'It is more fun than only reading textbooks.']
+      }
+    ];
+
+    let currentTab = 'vocab';
+    let showHotspots = true;
+    let isImageLoaded = false;
+    let isCroppedTopScene = true;
+    let selectedName = null;
+    let listeningMatches = {};
+    let listeningGraded = false;
+    let readingAnswers = {};
+    let readingGraded = false;
+    let speakingZhVisible = {};
+
+    let currentAccent = 'en-GB';
+    let availableVoices = [];
+    let isSpeakingDialogue = false;
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedBlob = null;
+    let playbackAudioCtx = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      renderVocabCards();
+      renderListeningSection();
+      renderReadingQuestions();
+      renderSpeakingQuestions();
+      updateMiniScores();
+    });
+
+    function initVoices() {
+      const loadVoices = () => {
+        availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      };
+      loadVoices();
+      if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
+    function getVoiceForAccent(accent) {
+      if (!availableVoices.length && window.speechSynthesis) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+      const normalized = accent.toLowerCase();
+      return (
+        availableVoices.find(v => v.lang.toLowerCase() === normalized && v.name.includes('Google')) ||
+        availableVoices.find(v => v.lang.toLowerCase() === normalized) ||
+        availableVoices.find(v => v.lang.toLowerCase().startsWith(normalized.split('-')[0])) ||
+        null
+      );
+    }
+
+    function setAccent(accent) {
+      currentAccent = accent;
+      stopSpeech();
+
+      ['en-GB', 'en-US'].forEach(code => {
+        const btn = document.getElementById(`accentBtn-${code}`);
+        if (!btn) return;
+        if (code === accent) {
+          btn.className = 'px-2 py-1 rounded-lg text-xs font-extrabold transition bg-sky-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-2 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const selectEl = document.getElementById('listeningAccentSelect');
+      if (selectEl) selectEl.value = accent;
+
+      const labelEl = document.getElementById('vocabAccentLabel');
+      if (labelEl) {
+        labelEl.textContent = accent === 'en-GB' ? 'UK 發音' : 'US 發音';
+      }
+
+      showToast('🔊', accent === 'en-GB' ? '已切換為 UK 發音' : '已切換為 US 發音');
+    }
+
+    function speakText(text, rate = 0.95, pitch = 1.0, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('⚠️', '您的瀏覽器不支援語音朗讀功能，請改用 Chrome 或 Safari 瀏覽器。');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = currentAccent;
+      const selectedVoice = getVoiceForAccent(currentAccent);
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.rate = rate;
+      utterance.pitch = pitch;
+      if (onEndCallback) {
+        utterance.onend = onEndCallback;
+        utterance.onerror = onEndCallback;
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeakingDialogue = false;
+      updateDialogueBtnUI(false);
+    }
+
+    function testCurrentVoice() {
+      const sample = currentAccent === 'en-GB'
+        ? "Hello! Welcome to the Flyers Museum. Let's practise English together!"
+        : "Hello! Welcome to the Flyers Museum. Let's practice English together!";
+      speakText(sample, 0.95, 1.05);
+      showToast('🔊', currentAccent === 'en-GB' ? '正在播放 UK 測試語音...' : '正在播放 US 測試語音...');
+    }
+
+    function getActiveCoordMode() {
+      return isCroppedTopScene ? 'cropped' : 'full';
+    }
+
+    function renderHotspots() {
+      const layer = document.getElementById('hotspotsLayer');
+      layer.innerHTML = '';
+      if (!showHotspots || !isImageLoaded) return;
+
+      const mode = getActiveCoordMode();
+
+      HOTSPOTS.forEach(hs => {
+        const pos = hs.coords[mode];
+        const assignedName = listeningMatches[hs.id];
+        const btn = document.createElement('button');
+        btn.id = `pin-${hs.id}`;
+        btn.type = 'button';
+        btn.style.left = `${pos.x}%`;
+        btn.style.top = `${pos.y}%`;
+        btn.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-200 focus:outline-none group';
+
+        if (assignedName) {
+          let badgeColor = 'bg-purple-600/85 text-white border-white/90';
+          if (listeningGraded) {
+            const clue = LISTENING_CLUES.find(c => c.targetHotspotId === hs.id);
+            const isCorrect = clue && clue.name === assignedName;
+            badgeColor = isCorrect
+              ? 'bg-emerald-600/85 text-white border-white/90'
+              : 'bg-rose-600/85 text-white border-white/90';
+          }
+          btn.innerHTML = `
+            <span class="px-2.5 py-1 rounded-full ${badgeColor} border-2 text-xs font-extrabold shadow-md flex items-center gap-1 whitespace-nowrap backdrop-blur-[1px]">
+              <span>${assignedName}</span>
+            </span>
+          `;
+        } else {
+          btn.innerHTML = `
+            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400/75 hover:bg-amber-300/90 text-slate-900 border-2 border-white/90 font-black text-xs shadow-sm flex items-center justify-center hotspot-pulse backdrop-blur-[1px]">
+              ${hs.label}
+            </span>
+          `;
+        }
+
+        btn.title = `${hs.title} (${hs.zh})`;
+        btn.onclick = () => handleHotspotClick(hs);
+        layer.appendChild(btn);
+      });
+    }
+
+    function handleHotspotClick(hs) {
+      if (currentTab === 'listening' && selectedName) {
+        assignNameToTarget(hs.id, selectedName);
+        return;
+      }
+      highlightHotspot(hs.id);
+      showToast('📍', `${hs.title}（${hs.zh}）`);
+      speakText(hs.title, 0.92);
+    }
+
+    function highlightHotspot(hotspotId) {
+      if (!hotspotId || !isImageLoaded) return;
+      if (!showHotspots) {
+        showHotspots = true;
+        document.getElementById('toggleHotspotsBtn').textContent = '📍 隱藏標記點';
+        renderHotspots();
+      }
+      document.querySelectorAll('.highlight-target').forEach(el => el.classList.remove('highlight-target'));
+      const pin = document.getElementById(`pin-${hotspotId}`);
+      if (pin) {
+        pin.classList.add('highlight-target');
+        setTimeout(() => {
+          pin.classList.remove('highlight-target');
+        }, 3200);
+      }
+    }
+
+    function toggleHotspots() {
+      showHotspots = !showHotspots;
+      const btn = document.getElementById('toggleHotspotsBtn');
+      btn.textContent = showHotspots ? '📍 隱藏標記點' : '📍 顯示標記點';
+      renderHotspots();
+    }
+
+    function applyWorksheetStageLayout() {
+      const stage = document.getElementById('sceneStage');
+      const cropBtn = document.getElementById('toggleCropBtn');
+
+      if (!isImageLoaded) {
+        stage.className = 'scene-stage w-full';
+        cropBtn.classList.add('hidden');
+      } else {
+        cropBtn.classList.remove('hidden');
+        if (isCroppedTopScene) {
+          stage.className = 'scene-stage crop-top-scene';
+          cropBtn.textContent = '✂️ 顯示完整原圖';
+        } else {
+          stage.className = 'scene-stage full-worksheet';
+          cropBtn.textContent = '🖼️ 只看上方主圖';
+        }
+      }
+      renderHotspots();
+    }
+
+    function toggleCropMode() {
+      if (!isImageLoaded) return;
+      isCroppedTopScene = !isCroppedTopScene;
+      applyWorksheetStageLayout();
+      showToast(
+        isCroppedTopScene ? '🖼️' : '📄',
+        isCroppedTopScene
+          ? '已切換為「只看上方主圖」（隱藏底部單字與題目提示）'
+          : '已顯示完整學習單原圖（包含底部單字與 Let\'s talk!）'
+      );
+    }
+
+    function onWorksheetImageLoaded() {
+      const img = document.getElementById('customSceneImg');
+      const notice = document.getElementById('imageLoadFallbackNotice');
+      isImageLoaded = true;
+      isCroppedTopScene = true;
+      img.classList.remove('hidden');
+      notice.classList.add('hidden');
+      applyWorksheetStageLayout();
+    }
+
+    function onWorksheetImageError() {
+      const img = document.getElementById('customSceneImg');
+      const notice = document.getElementById('imageLoadFallbackNotice');
+      isImageLoaded = false;
+      img.classList.add('hidden');
+      notice.classList.remove('hidden');
+      applyWorksheetStageLayout();
+    }
+
+    function toggleZoomModal() {
+      const modal = document.getElementById('zoomModal');
+      const content = document.getElementById('zoomContent');
+      if (modal.classList.contains('hidden')) {
+        if (isImageLoaded) {
+          content.innerHTML = `<img src="${SCENE_IMAGE_URL}" class="max-h-[78vh] w-auto object-contain rounded-xl" />`;
+        } else {
+          content.innerHTML = `<div class="py-12 px-6 text-center text-sm text-slate-300">圖片尚未載入完成或無法顯示。</div>`;
+        }
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`tab-panel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-100';
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.className = 'tab-btn px-3 py-3 rounded-2xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition bg-sky-600 text-white shadow';
+    }
+
+    function renderVocabCards() {
+      const grid = document.getElementById('vocabGrid');
+      grid.innerHTML = VOCAB_ITEMS.map(item => `
+        <div class="rounded-2xl p-4 border-2 ${item.core ? 'border-sky-200 bg-sky-50/40' : 'border-slate-200 bg-white'} hover:border-sky-400 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl bg-white w-10 h-10 rounded-xl shadow-sm border border-slate-100 flex items-center justify-center">${item.icon}</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-black text-slate-900">${item.word}</h3>
+                    ${item.core ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">教材核心詞</span>' : ''}
+                  </div>
+                  <p class="text-xs font-semibold text-slate-500">${item.pos} · <span class="text-slate-700 font-bold">${item.zh}</span></p>
+                </div>
+              </div>
+              <button onclick="speakText('${item.word}', 0.85)" class="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition" title="聽單字發音">
+                🔊
+              </button>
+            </div>
+
+            <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 leading-relaxed flex items-start justify-between gap-2">
+              <span>"${item.example}"</span>
+              <button onclick="speakText('${item.example.replace(/'/g, "\\'")}', 0.9)" class="shrink-0 text-sky-600 hover:text-sky-800 font-bold" title="聽例句">
+                ▶️
+              </button>
+            </div>
+          </div>
+
+          <button onclick="highlightHotspot('${item.hotspotId}'); showToast('📍', '請看左側圖片跳動的標記位置：${item.word}');" class="w-full py-1.5 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold transition">
+            📍 在圖中找「${item.word}」的位置
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderListeningSection() {
+      const transcriptBox = document.getElementById('transcriptBox');
+      transcriptBox.innerHTML = LISTENING_CLUES.map((c, idx) => `
+        <div class="pb-2 border-b border-slate-100 last:border-none">
+          <p class="font-bold text-purple-900">Question ${idx + 1}:</p>
+          <p><span class="font-bold text-slate-800">Adult:</span> ${c.adultLine}</p>
+          <p><span class="font-bold text-sky-700">Child:</span> ${c.childLine}</p>
+        </div>
+      `).join('');
+
+      const badgesContainer = document.getElementById('nameBadgesContainer');
+      const assignedNames = Object.values(listeningMatches);
+
+      badgesContainer.innerHTML = LISTENING_NAMES.map(name => {
+        const isSelected = selectedName === name;
+        const isAssigned = assignedNames.includes(name);
+
+        let styleClass = 'bg-white border-purple-300 text-purple-900 hover:bg-purple-50';
+        if (isSelected) {
+          styleClass = 'bg-purple-600 border-purple-700 text-white ring-4 ring-purple-200';
+        } else if (isAssigned) {
+          styleClass = 'bg-slate-100 border-slate-300 text-slate-500';
+        }
+
+        return `
+          <button onclick="selectNameBadge('${name}')" class="w-full px-3.5 py-2 rounded-xl border-2 font-extrabold text-sm transition flex items-center justify-center gap-1.5 ${styleClass}">
+            <span>🏷️</span>
+            <span>${name}</span>
+            ${isAssigned ? '<span class="text-xs">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const targetsContainer = document.getElementById('characterTargetsContainer');
+      targetsContainer.innerHTML = LISTENING_CLUES.map(clue => {
+        const hs = HOTSPOTS.find(h => h.id === clue.targetHotspotId);
+        const matchedName = listeningMatches[clue.targetHotspotId];
+
+        let cardBorder = 'border-slate-200 bg-slate-50/70';
+        let statusTag = '<span class="text-xs text-slate-400 font-semibold">尚未配對</span>';
+
+        if (matchedName) {
+          cardBorder = 'border-purple-400 bg-purple-50';
+          statusTag = `<span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-xs font-extrabold">已選：${matchedName}</span>`;
+        }
+
+        if (listeningGraded) {
+          if (matchedName === clue.name) {
+            cardBorder = 'border-emerald-400 bg-emerald-50';
+            statusTag = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">✅ 正確 (${clue.name})</span>`;
+          } else {
+            cardBorder = 'border-rose-400 bg-rose-50';
+            statusTag = `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">❌ 正解：${clue.name}</span>`;
+          }
+        }
+
+        return `
+          <div onclick="handleTargetCardClick('${clue.targetHotspotId}')" class="p-3.5 rounded-2xl border-2 ${cardBorder} cursor-pointer hover:border-purple-400 transition flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400/80 text-slate-900 font-black text-xs flex items-center justify-center">${hs.label}</span>
+              ${statusTag}
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">${clue.shortDesc}</p>
+            ${matchedName && !listeningGraded ? `
+              <div class="flex justify-end pt-1">
+                <button type="button" onclick="event.stopPropagation(); removeMatch('${clue.targetHotspotId}');" class="text-[11px] font-bold text-rose-600 hover:underline">移除</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectNameBadge(name) {
+      if (listeningGraded) listeningGraded = false;
+      selectedName = (selectedName === name) ? null : name;
+      renderListeningSection();
+      if (selectedName) {
+        showToast('👉', `已選擇「${selectedName}」，請點擊左側圖片上的黃色標記點或下方人物卡！`);
+      }
+    }
+
+    function handleTargetCardClick(hotspotId) {
+      if (selectedName) {
+        assignNameToTarget(hotspotId, selectedName);
+      } else {
+        highlightHotspot(hotspotId);
+        showToast('💡', '請先在上方「步驟 1」點選一個名字標籤，再點選人物卡片進行配對！');
+      }
+    }
+
+    function assignNameToTarget(hotspotId, name) {
+      if (listeningGraded) listeningGraded = false;
+      Object.keys(listeningMatches).forEach(key => {
+        if (listeningMatches[key] === name) {
+          delete listeningMatches[key];
+        }
+      });
+      listeningMatches[hotspotId] = name;
+      selectedName = null;
+      renderListeningSection();
+      renderHotspots();
+      updateMiniScores();
+      showToast('🔗', `已將 ${name} 配對到標記點！`);
+    }
+
+    function removeMatch(hotspotId) {
+      delete listeningMatches[hotspotId];
+      renderListeningSection();
+      renderHotspots();
+      updateMiniScores();
+    }
+
+    function checkListeningAnswers() {
+      listeningGraded = true;
+      selectedName = null;
+      renderListeningSection();
+      renderHotspots();
+      const score = calculateListeningScore();
+      updateMiniScores();
+      showToast('🎧', `聽力連連看批改完成！你答對了 ${score} / 5 題！`);
+    }
+
+    function resetListening() {
+      listeningMatches = {};
+      listeningGraded = false;
+      selectedName = null;
+      renderListeningSection();
+      renderHotspots();
+      updateMiniScores();
+    }
+
+    function calculateListeningScore() {
+      let correct = 0;
+      LISTENING_CLUES.forEach(clue => {
+        if (listeningMatches[clue.targetHotspotId] === clue.name) {
+          correct++;
+        }
+      });
+      return correct;
+    }
+
+    function toggleListeningDialogue() {
+      if (isSpeakingDialogue) {
+        stopSpeech();
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        showToast('⚠️', '您的瀏覽器不支援語音朗讀功能。');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      isSpeakingDialogue = true;
+      updateDialogueBtnUI(true);
+
+      const rate = parseFloat(document.getElementById('speechRateSelect').value || '0.95');
+      const selectedVoice = getVoiceForAccent(currentAccent);
+      const queue = [{ text: "Look at the picture of the Flyers Museum. Listen and look.", pitch: 1.0 }];
+
+      LISTENING_CLUES.forEach((clue, i) => {
+        queue.push({ text: `Number ${i + 1}. ${clue.adultLine}`, pitch: 0.92 });
+        queue.push({ text: clue.childLine, pitch: 1.18 });
+      });
+
+      let index = 0;
+      const speakNext = () => {
+        if (!isSpeakingDialogue || index >= queue.length) {
+          isSpeakingDialogue = false;
+          updateDialogueBtnUI(false);
+          return;
+        }
+        const item = queue[index++];
+        const utt = new SpeechSynthesisUtterance(item.text);
+        utt.lang = currentAccent;
+        if (selectedVoice) utt.voice = selectedVoice;
+        utt.rate = rate;
+        utt.pitch = item.pitch;
+        utt.onend = () => setTimeout(speakNext, 350);
+        utt.onerror = () => {
+          isSpeakingDialogue = false;
+          updateDialogueBtnUI(false);
+        };
+        window.speechSynthesis.speak(utt);
+      };
+
+      speakNext();
+    }
+
+    function playSingleClue(clueIndex) {
+      stopSpeech();
+      const clue = LISTENING_CLUES[clueIndex];
+      if (!clue) return;
+      const rate = parseFloat(document.getElementById('speechRateSelect').value || '0.95');
+      const selectedVoice = getVoiceForAccent(currentAccent);
+
+      const u1 = new SpeechSynthesisUtterance(clue.adultLine);
+      u1.lang = currentAccent;
+      if (selectedVoice) u1.voice = selectedVoice;
+      u1.rate = rate;
+      u1.pitch = 0.92;
+
+      const u2 = new SpeechSynthesisUtterance(clue.childLine);
+      u2.lang = currentAccent;
+      if (selectedVoice) u2.voice = selectedVoice;
+      u2.rate = rate;
+      u2.pitch = 1.18;
+
+      u1.onend = () => window.speechSynthesis.speak(u2);
+      window.speechSynthesis.speak(u1);
+    }
+
+    function updateDialogueBtnUI(playing) {
+      const icon = document.getElementById('playDialogueIcon');
+      const text = document.getElementById('playDialogueText');
+      if (playing) {
+        icon.textContent = '⏸️';
+        text.textContent = '正在播放對話...（點擊停止）';
+      } else {
+        icon.textContent = '▶️';
+        text.textContent = '播放完整聽力對話';
+      }
+    }
+
+    function toggleTranscript() {
+      const box = document.getElementById('transcriptBox');
+      const text = document.getElementById('transcriptToggleText');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        text.textContent = '隱藏聽力逐字稿 (Hide Transcript)';
+      } else {
+        box.classList.add('hidden');
+        text.textContent = '顯示聽力逐字稿 (Transcript) — 建議先盲聽再打開';
+      }
+    }
+
+    function renderReadingQuestions() {
+      const container = document.getElementById('readingQuestionsContainer');
+      container.innerHTML = READING_QUESTIONS.map((q, idx) => {
+        const userAns = readingAnswers[q.id];
+        const isCorrect = userAns === q.answer;
+
+        let wrapperBorder = 'border-slate-200 bg-slate-50/60';
+        if (readingGraded) {
+          wrapperBorder = isCorrect ? 'border-emerald-400 bg-emerald-50/60' : 'border-rose-400 bg-rose-50/60';
+        }
+
+        const yesBtnClass = userAns === 'Yes'
+          ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50';
+
+        const noBtnClass = userAns === 'No'
+          ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50';
+
+        return `
+          <div class="p-4 rounded-2xl border-2 ${wrapperBorder} transition space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${q.statement}</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <button onclick="speakText('${q.statement.replace(/'/g, "\\'")}', 0.9)" class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs" title="朗讀句子">
+                  🔊
+                </button>
+                <button onclick="selectReadingAnswer('${q.id}', 'Yes')" class="px-4 py-1.5 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition ${yesBtnClass}">
+                  Yes
+                </button>
+                <button onclick="selectReadingAnswer('${q.id}', 'No')" class="px-4 py-1.5 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition ${noBtnClass}">
+                  No
+                </button>
+              </div>
+            </div>
+
+            ${readingGraded ? `
+              <div class="pt-2 border-t border-slate-200/80 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                    ${isCorrect ? '✅ 答對了！' : `❌ 答錯了，正確答案是 ${q.answer}`}
+                  </span>
+                  ${q.hotspotId ? `<button onclick="highlightHotspot('${q.hotspotId}')" class="text-sky-700 font-bold hover:underline">📍 在圖上看線索</button>` : ''}
+                </div>
+                <p class="text-slate-700 font-medium">${q.explanationZh}</p>
+                <p class="text-slate-500 italic">${q.explanationEn}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectReadingAnswer(questionId, value) {
+      if (readingGraded) readingGraded = false;
+      readingAnswers[questionId] = value;
+      renderReadingQuestions();
+      updateMiniScores();
+    }
+
+    function checkReadingAnswers() {
+      const answeredCount = Object.keys(readingAnswers).length;
+      if (answeredCount < READING_QUESTIONS.length) {
+        showToast('⚠️', `還有 ${READING_QUESTIONS.length - answeredCount} 題尚未作答喔，先選完再批改吧！`);
+        return;
+      }
+      readingGraded = true;
+      renderReadingQuestions();
+      const score = calculateReadingScore();
+      updateMiniScores();
+      showToast('✍️', `讀寫判斷題批改完成！你答對了 ${score} / ${READING_QUESTIONS.length} 題！`);
+    }
+
+    function resetReading() {
+      readingAnswers = {};
+      readingGraded = false;
+      renderReadingQuestions();
+      updateMiniScores();
+    }
+
+    function calculateReadingScore() {
+      let correct = 0;
+      READING_QUESTIONS.forEach(q => {
+        if (readingAnswers[q.id] === q.answer) correct++;
+      });
+      return correct;
+    }
+
+    function renderSpeakingQuestions() {
+      const container = document.getElementById('speakingQuestionsContainer');
+      container.innerHTML = SPEAKING_QUESTIONS.map((sp, idx) => {
+        const showZh = Boolean(speakingZhVisible[sp.id]);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-lime-300 shadow-sm space-y-2.5">
+            <div>
+              <button onclick="speakText('${sp.question.replace(/'/g, "\\'")}', 0.92)" class="px-3 py-1.5 rounded-xl bg-lime-600 hover:bg-lime-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
+                <span>🔊</span>
+                <span>聽考官提問 (Q${idx + 1})</span>
+              </button>
+            </div>
+
+            <p class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">${sp.question}</p>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleSpeakingZh('${sp.id}')" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline">
+                ${showZh ? '隱藏中文翻譯' : '顯示中文翻譯'}
+              </button>
+            </div>
+
+            ${showZh ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">${sp.zh}</p>` : ''}
+
+            <div class="pt-1">
+              <button type="button" onclick="toggleSampleAnswer('${sp.id}')" class="text-left text-xs font-bold text-emerald-700 hover:underline leading-snug">
+                <div>💡 查看參考回答與實用句型</div>
+                <div class="text-[11px] font-semibold text-emerald-600">(Sample Answer & Hints)</div>
+              </button>
+
+              <div id="sample-${sp.id}" class="hidden mt-2.5 p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2 text-xs sm:text-sm">
+                <div>
+                  <p class="font-extrabold text-emerald-900">參考回答 (Sample Answer)：</p>
+                  <p class="text-slate-800 mt-0.5 leading-relaxed">"${sp.sampleAnswer}"</p>
+                  <button onclick="speakText('${sp.sampleAnswer.replace(/'/g, "\\'")}', 0.92)" class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100">
+                    🔊 聽示範回答發音
+                  </button>
+                </div>
+                <div class="pt-1 border-t border-emerald-200/70">
+                  <p class="font-bold text-emerald-800 text-xs">開口小幫手 (Useful Phrases)：</p>
+                  <ul class="list-disc list-inside text-xs text-slate-600 mt-1 space-y-0.5">
+                    ${sp.usefulPhrases.map(p => `<li>${p}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSpeakingZh(id) {
+      speakingZhVisible[id] = !speakingZhVisible[id];
+      renderSpeakingQuestions();
+    }
+
+    function toggleSampleAnswer(id) {
+      const box = document.getElementById(`sample-${id}`);
+      box.classList.toggle('hidden');
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('⚠️', '您的瀏覽器或目前環境不支援麥克風錄音功能。');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          document.getElementById('playBoostedRecordBtn').classList.remove('hidden');
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        document.getElementById('startRecordBtn').disabled = true;
+        document.getElementById('startRecordBtn').classList.add('opacity-50', 'cursor-not-allowed');
+        document.getElementById('stopRecordBtn').disabled = false;
+        document.getElementById('stopRecordBtn').className = 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1 transition shrink-0';
+        document.getElementById('recordStatusBadge').textContent = '🔴 錄音中...';
+        document.getElementById('recordStatusBadge').className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 animate-pulse shrink-0';
+      } catch (err) {
+        showToast('⚠️', '無法存取麥克風，請確認瀏覽器已允許麥克風權限。');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('startRecordBtn').disabled = false;
+      document.getElementById('startRecordBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('stopRecordBtn').disabled = true;
+      document.getElementById('stopRecordBtn').className = 'px-3 py-2 rounded-xl bg-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1 transition cursor-not-allowed shrink-0';
+      document.getElementById('recordStatusBadge').textContent = '✅ 錄音完成';
+      document.getElementById('recordStatusBadge').className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+    }
+
+    async function playBoostedRecording() {
+      if (!recordedBlob) {
+        showToast('⚠️', '尚未有錄音檔可播放。');
+        return;
+      }
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          const fallbackAudio = new Audio(URL.createObjectURL(recordedBlob));
+          fallbackAudio.volume = 1.0;
+          fallbackAudio.play();
+          return;
+        }
+        if (playbackAudioCtx) {
+          await playbackAudioCtx.close();
+        }
+        playbackAudioCtx = new AudioContextClass();
+        const arrayBuffer = await recordedBlob.arrayBuffer();
+        const audioBuffer = await playbackAudioCtx.decodeAudioData(arrayBuffer);
+
+        const source = playbackAudioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+
+        const gainNode = playbackAudioCtx.createGain();
+        gainNode.gain.value = 2.5;
+
+        const compressor = playbackAudioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -12;
+        compressor.ratio.value = 6;
+
+        source.connect(gainNode);
+        gainNode.connect(compressor);
+        compressor.connect(playbackAudioCtx.destination);
+
+        source.start();
+        showToast('🔊', '正在以放大音量播放你的錄音...');
+      } catch (e) {
+        const fallbackAudio = new Audio(URL.createObjectURL(recordedBlob));
+        fallbackAudio.volume = 1.0;
+        fallbackAudio.play();
+      }
+    }
+
+    function updateMiniScores() {
+      const lScore = listeningGraded ? calculateListeningScore() : Object.keys(listeningMatches).length;
+      const rScore = readingGraded ? calculateReadingScore() : Object.keys(readingAnswers).length;
+
+      document.getElementById('miniListenScore').textContent = listeningGraded
+        ? `${lScore} (得分)`
+        : `${Object.keys(listeningMatches).length} (已配對)`;
+
+      document.getElementById('miniReadScore').textContent = readingGraded
+        ? `${rScore} (得分)`
+        : `${Object.keys(readingAnswers).length} (已作答)`;
+    }
+
+    function openScoreModal() {
+      if (Object.keys(listeningMatches).length > 0 && !listeningGraded) {
+        listeningGraded = true;
+        renderListeningSection();
+        renderHotspots();
+      }
+      if (Object.keys(readingAnswers).length > 0 && !readingGraded) {
+        readingGraded = true;
+        renderReadingQuestions();
+      }
+      updateMiniScores();
+
+      const lScore = calculateListeningScore();
+      const rScore = calculateReadingScore();
+      const total = lScore + rScore;
+
+      document.getElementById('modalListenScore').textContent = lScore;
+      document.getElementById('modalReadScore').textContent = rScore;
+
+      const starsEl = document.getElementById('trophyStars');
+      const msgEl = document.getElementById('scoreFeedbackMessage');
+
+      if (total >= 10) {
+        starsEl.textContent = '⭐⭐⭐⭐⭐';
+        msgEl.textContent = '太厲害了！滿分級的 Flyers 表現！你對細節觀察非常敏銳，聽力與句型理解都非常扎實！';
+      } else if (total >= 7) {
+        starsEl.textContent = '⭐⭐⭐⭐';
+        msgEl.textContent = '表現很棒喔！已經達到 Cambridge Flyers 的優秀水準，可以點回各分頁看看錯題解析，再挑戰一次滿分！';
+      } else {
+        starsEl.textContent = '⭐⭐⭐';
+        msgEl.textContent = '很好的開始！建議先到「1. 核心單字卡」熟悉單字與圖片位置，再挑戰「2. 聽力連連看」與「3. 讀寫 Yes/No」喔！';
+      }
+
+      document.getElementById('scoreModal').classList.remove('hidden');
+    }
+
+    function closeScoreModal() {
+      document.getElementById('scoreModal').classList.add('hidden');
+    }
+
+    function resetAllActivities() {
+      stopSpeech();
+      resetListening();
+      resetReading();
+      showToast('🔄', '所有題目與配對已全部重設！');
+    }
+
+    let toastTimer = null;
+    function showToast(icon, message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = message;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+  </script>
+</body>
+</html>
